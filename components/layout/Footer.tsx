@@ -5,7 +5,7 @@ export function Footer() {
     return (
         <footer className="bg-slate-950 text-slate-200 border-t border-slate-800">
             <div className="container mx-auto px-4 py-12">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
 
                     {/* Brand */}
                     <div className="space-y-4">
@@ -37,34 +37,23 @@ export function Footer() {
                         <ul className="space-y-3 text-sm">
                             <li className="flex items-center gap-2">
                                 <MapPin className="h-4 w-4 text-secondary" />
-                                <span>Av. Principal 123, Ciudad</span>
+                                <a
+                                    href="https://www.google.com/maps/dir/?api=1&destination=Mackena%20825%2C%20Osorno"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="hover:text-primary transition-colors hover:underline"
+                                >
+                                    Mackena 825, Osorno
+                                </a>
                             </li>
                             <li className="flex items-center gap-2">
                                 <Phone className="h-4 w-4 text-secondary" />
-                                <span>+56 9 1234 5678</span>
-                            </li>
-                            <li className="flex items-center gap-2">
-                                <Mail className="h-4 w-4 text-secondary" />
-                                <span>contacto@inmobiliaria.cl</span>
+                                <span>+56 9 7737 2315</span>
                             </li>
                         </ul>
                     </div>
 
-                    {/* Social */}
-                    <div>
-                        <h3 className="text-lg font-semibold mb-4 text-white">Síguenos</h3>
-                        <div className="flex space-x-4">
-                            <a href="#" className="p-2 bg-slate-900 rounded-full hover:bg-primary hover:text-white transition-colors">
-                                <Facebook className="h-5 w-5" />
-                            </a>
-                            <a href="#" className="p-2 bg-slate-900 rounded-full hover:bg-primary hover:text-white transition-colors">
-                                <Instagram className="h-5 w-5" />
-                            </a>
-                            <a href="#" className="p-2 bg-slate-900 rounded-full hover:bg-primary hover:text-white transition-colors">
-                                <Linkedin className="h-5 w-5" />
-                            </a>
-                        </div>
-                    </div>
+
                 </div>
 
                 <div className="mt-12 pt-8 border-t border-slate-800 text-center text-sm text-slate-500">

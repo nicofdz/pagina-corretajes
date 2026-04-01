@@ -7,14 +7,7 @@ export function Hero() {
     return (
         <div className="relative h-[600px] w-full flex items-center justify-center overflow-hidden">
             {/* Background Image with Overlay */}
-            <div
-                className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-                style={{
-                    backgroundImage: 'url("https://images.unsplash.com/photo-1600596542815-27a9476bac9b?q=80&w=2072&auto=format&fit=crop")',
-                }}
-            >
-                <div className="absolute inset-0 bg-slate-900/60" />
-            </div>
+            {/* Background Image removed to show global slider */}
 
             {/* Content */}
             <div className="relative z-10 container mx-auto px-4 text-center">

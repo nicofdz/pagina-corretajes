@@ -5,33 +5,47 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { Plus, Pencil, Trash2, Home, MapPin, Search, Eye, Archive, RefreshCw, Lock, Unlock } from 'lucide-react';
+import { Plus, Pencil, Trash2, Home, MapPin, Search, Eye, Archive, RefreshCw, Lock, Unlock, MessageSquare, Activity, Star } from 'lucide-react';
+import { toast } from 'sonner';
+import { getUnreadCount } from '@/lib/actions/contact';
 import AddPropertyModal from '@/components/admin/AddPropertyModal';
 import ViewPropertyModal from '@/components/admin/ViewPropertyModal';
 import DeletePropertyModal from '@/components/admin/DeletePropertyModal';
+import SoftDeleteModal from '@/components/admin/SoftDeleteModal';
 
 export default function AdminDashboardPage() {
     const [properties, setProperties] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    
+    // Estado para Crear/Editar
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [propertyToEdit, setPropertyToEdit] = useState<any>(null);
 
-    // State for Viewing Details
+    // Estado para ver detalles
     const [selectedProperty, setSelectedProperty] = useState<any>(null);
     const [isViewModalOpen, setIsViewModalOpen] = useState(false);
 
-    // State for Delete
+    // Estado para eliminar
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [propertyToDelete, setPropertyToDelete] = useState<any>(null);
     const [isDeleting, setIsDeleting] = useState(false);
 
-    // View Mode: 'active' | 'trash'
+    // Estado para mover a papelera (soft delete)
+    const [isSoftDeleteModalOpen, setIsSoftDeleteModalOpen] = useState(false);
+    const [propertyToSoftDelete, setPropertyToSoftDelete] = useState<string | null>(null);
+    const [isSoftDeleting, setIsSoftDeleting] = useState(false);
+
+    // Modo de vista: 'activas' | 'papelera'
     const [viewMode, setViewMode] = useState<'active' | 'trash'>('active');
+
+    const [unreadCount, setUnreadCount] = useState(0);
 
     const supabase = createClient();
 
     useEffect(() => {
         fetchProperties();
-    }, [viewMode]); // Refetch when mode changes
+        getUnreadCount().then(setUnreadCount);
+    }, [viewMode]); // Recargar cuando cambia el modo
 
     const fetchProperties = async () => {
         setLoading(true);
@@ -50,6 +64,7 @@ export default function AdminDashboardPage() {
 
         if (error) {
             console.error('Error fetching properties:', error);
+            toast.error('Error al cargar propiedades');
         } else {
             setProperties(data || []);
         }
@@ -71,22 +86,53 @@ export default function AdminDashboardPage() {
             .eq('id', property.id);
 
         if (error) {
-            alert(`Error al ${action} la propiedad: ` + error.message);
+            toast.error(`Error al ${action} la propiedad: ` + error.message);
         } else {
+            toast.success(`Propiedad ${action}da correctamente`);
             fetchProperties();
         }
     };
 
-    const handleSoftDelete = async (id: string) => {
-        if (!confirm('¿Mover esta propiedad a la papelera?')) return;
+    const handleToggleFeatured = async (property: any) => {
+        const newFeaturedStatus = !property.featured;
+        
+        const { error } = await supabase
+            .from('properties')
+            .update({ featured: newFeaturedStatus })
+            .eq('id', property.id);
 
+        if (error) {
+            toast.error(`Error al actualizar estado destacado: ` + error.message);
+        } else {
+            toast.success(newFeaturedStatus ? `Propiedad destacada en Inicio` : `Propiedad quitada de destacados`);
+            fetchProperties();
+        }
+    };
+
+    const handleSoftDeleteClick = (id: string) => {
+        setPropertyToSoftDelete(id);
+        setIsSoftDeleteModalOpen(true);
+    };
+
+    const confirmSoftDelete = async () => {
+        if (!propertyToSoftDelete) return;
+
+        setIsSoftDeleting(true);
         const { error } = await supabase
             .from('properties')
             .update({ deleted_at: new Date().toISOString() })
-            .eq('id', id);
+            .eq('id', propertyToSoftDelete);
 
-        if (error) alert('Error: ' + error.message);
-        else fetchProperties();
+        setIsSoftDeleting(false);
+
+        if (error) {
+            toast.error('Error: ' + error.message);
+        } else {
+            toast.success('Propiedad movida a la papelera');
+            fetchProperties();
+            setIsSoftDeleteModalOpen(false);
+            setPropertyToSoftDelete(null);
+        }
     };
 
     const handleRestore = async (id: string) => {
@@ -95,8 +141,12 @@ export default function AdminDashboardPage() {
             .update({ deleted_at: null })
             .eq('id', id);
 
-        if (error) alert('Error: ' + error.message);
-        else fetchProperties();
+        if (error) {
+            toast.error('Error: ' + error.message);
+        } else {
+            toast.success('Propiedad restaurada exitosamente');
+            fetchProperties();
+        }
     };
 
     const handleDeleteClick = (property: any) => {
@@ -109,7 +159,7 @@ export default function AdminDashboardPage() {
 
         setIsDeleting(true);
         try {
-            // 1. Delete images from Storage if they exist
+            // 1. Eliminar imágenes del Storage si existen
             if (propertyToDelete.images && propertyToDelete.images.length > 0) {
                 const filesToRemove = propertyToDelete.images.map((url: string) => {
                     const parts = url.split('/');
@@ -121,7 +171,7 @@ export default function AdminDashboardPage() {
                 }
             }
 
-            // 2. Delete record
+            // 2. Eliminar registro
             const { error } = await supabase
                 .from('properties')
                 .delete()
@@ -129,13 +179,15 @@ export default function AdminDashboardPage() {
 
             if (error) throw error;
 
-            // 3. Cleanup
+            // 3. Limpieza
             fetchProperties();
             setIsDeleteModalOpen(false);
             setPropertyToDelete(null);
 
+            toast.success('Propiedad eliminada permanentemente');
+
         } catch (error: any) {
-            alert('Error al eliminar: ' + error.message);
+            toast.error('Error al eliminar: ' + error.message);
         } finally {
             setIsDeleting(false);
         }
@@ -153,14 +205,14 @@ export default function AdminDashboardPage() {
                     <p className="text-slate-400">Gestiona tu inventario de propiedades.</p>
                 </div>
                 {viewMode === 'active' && (
-                    <Button onClick={() => setIsModalOpen(true)} className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-900/20">
+                    <Button onClick={() => { setPropertyToEdit(null); setIsModalOpen(true); }} className="gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-900/20">
                         <Plus className="h-4 w-4" />
                         Nueva Propiedad
                     </Button>
                 )}
             </div>
 
-            {/* View Mode Tabs */}
+            {/* Pestañas de modo de vista */}
             <div className="flex gap-4 mb-6 border-b border-slate-700 pb-1">
                 <button
                     onClick={() => setViewMode('active')}
@@ -183,9 +235,10 @@ export default function AdminDashboardPage() {
                 </button>
             </div>
 
-            {/* Stats Cards (Only show in Active mode) */}
+            {/* Tarjetas de estadísticas (Solo en modo activo) */}
             {viewMode === 'active' && (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-8">
+                    {/* Tarjeta 1: Total Propiedades */}
                     <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 shadow-sm relative overflow-hidden group">
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <Home className="h-24 w-24 text-blue-500" />
@@ -200,10 +253,42 @@ export default function AdminDashboardPage() {
                             </div>
                         </div>
                     </div>
+
+                    {/* Tarjeta 2: Propiedades Activas (No bloqueadas) */}
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 shadow-sm relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <Activity className="h-24 w-24 text-emerald-500" />
+                        </div>
+                        <div className="flex items-center gap-4 relative z-10">
+                            <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-xl">
+                                <Activity className="h-6 w-6" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-slate-400 font-medium">Propiedades Públicas</p>
+                                <h3 className="text-2xl font-bold text-white">{properties.filter(p => p.status !== 'blocked').length}</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Tarjeta 3: Mensajes sin leer */}
+                    <div className="bg-slate-800 p-6 rounded-2xl border border-slate-700/50 shadow-sm relative overflow-hidden group">
+                        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <MessageSquare className="h-24 w-24 text-amber-500" />
+                        </div>
+                        <div className="flex items-center gap-4 relative z-10">
+                            <div className="p-3 bg-amber-500/10 text-amber-400 rounded-xl">
+                                <MessageSquare className="h-6 w-6" />
+                            </div>
+                            <div>
+                                <p className="text-sm text-slate-400 font-medium">Consultas Pendientes</p>
+                                <h3 className="text-2xl font-bold text-white">{unreadCount}</h3>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             )}
 
-            {/* Properties List */}
+            {/* Lista de propiedades */}
             <div className="bg-slate-800 rounded-2xl border border-slate-700/50 overflow-hidden shadow-xl">
                 <div className="p-6 border-b border-slate-700/50 flex justify-between items-center">
                     <h2 className="text-lg font-bold text-white">
@@ -233,7 +318,7 @@ export default function AdminDashboardPage() {
                             <p className="mb-6">Comienza agregando tu primera propiedad al sistema.</p>
                         )}
                         {viewMode === 'active' && (
-                            <Button onClick={() => setIsModalOpen(true)} variant="outline" className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700">
+                            <Button onClick={() => { setPropertyToEdit(null); setIsModalOpen(true); }} variant="outline" className="border-slate-700 text-slate-300 hover:text-white hover:bg-slate-700">
                                 Crear Propiedad
                             </Button>
                         )}
@@ -247,6 +332,7 @@ export default function AdminDashboardPage() {
                                     <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Tipo</th>
                                     <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Precio</th>
                                     <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Ubicación</th>
+                                    <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider">Destacada</th>
                                     <th className="px-6 py-4 text-xs font-semibold text-slate-400 uppercase tracking-wider text-right">Acciones</th>
                                 </tr>
                             </thead>
@@ -261,7 +347,7 @@ export default function AdminDashboardPage() {
                                                     ) : (
                                                         <Home className="h-5 w-5 m-auto text-slate-500" />
                                                     )}
-                                                    {/* Blocked Overlay on Image */}
+                                                    {/* Superposición de bloqueo en imagen */}
                                                     {prop.status === 'blocked' && (
                                                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                                                             <Lock className="h-4 w-4 text-slate-400" />
@@ -298,9 +384,18 @@ export default function AdminDashboardPage() {
                                                 {prop.commune}
                                             </div>
                                         </td>
+                                        <td className="px-6 py-4">
+                                            <button
+                                                onClick={() => handleToggleFeatured(prop)}
+                                                className={`p-2 rounded-full transition-colors ${prop.featured ? 'text-yellow-400 bg-yellow-400/10 hover:bg-yellow-400/20' : 'text-slate-500 hover:text-yellow-400 hover:bg-slate-700/50'}`}
+                                                title={prop.featured ? "Quitar de destacados" : "Destacar en inicio"}
+                                            >
+                                                <Star className={`h-5 w-5 ${prop.featured ? 'fill-yellow-400' : ''}`} />
+                                            </button>
+                                        </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                {/* Common Action: View */}
+                                                {/* Acción común: Ver */}
                                                 <Button
                                                     size="icon"
                                                     variant="ghost"
@@ -326,14 +421,20 @@ export default function AdminDashboardPage() {
                                                             {prop.status === 'blocked' ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
                                                         </Button>
 
-                                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg">
+                                                        <Button 
+                                                            size="icon" 
+                                                            variant="ghost" 
+                                                            className="h-8 w-8 text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg"
+                                                            onClick={() => { setPropertyToEdit(prop); setIsModalOpen(true); }}
+                                                            title="Editar Propiedad"
+                                                        >
                                                             <Pencil className="h-4 w-4" />
                                                         </Button>
                                                         <Button
                                                             size="icon"
                                                             variant="ghost"
                                                             className="h-8 w-8 text-slate-400 hover:text-orange-400 hover:bg-orange-500/10 rounded-lg"
-                                                            onClick={() => handleSoftDelete(prop.id)}
+                                                            onClick={() => handleSoftDeleteClick(prop.id)}
                                                             title="Mover a papelera"
                                                         >
                                                             <Archive className="h-4 w-4" />
@@ -373,8 +474,9 @@ export default function AdminDashboardPage() {
 
             <AddPropertyModal
                 isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
+                onClose={() => { setIsModalOpen(false); setPropertyToEdit(null); }}
                 onSuccess={fetchProperties}
+                initialData={propertyToEdit}
             />
 
             <ViewPropertyModal
@@ -388,6 +490,13 @@ export default function AdminDashboardPage() {
                 loading={isDeleting}
                 onClose={() => setIsDeleteModalOpen(false)}
                 onConfirm={confirmPermanentDelete}
+            />
+
+            <SoftDeleteModal
+                isOpen={isSoftDeleteModalOpen}
+                loading={isSoftDeleting}
+                onClose={() => setIsSoftDeleteModalOpen(false)}
+                onConfirm={confirmSoftDelete}
             />
         </div>
     );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Upload, X } from 'lucide-react';
@@ -9,9 +9,10 @@ interface AddPropertyModalProps {
     isOpen: boolean;
     onClose: () => void;
     onSuccess: () => void;
+    initialData?: any; // Para soportar modo edición
 }
 
-export default function AddPropertyModal({ isOpen, onClose, onSuccess }: AddPropertyModalProps) {
+export default function AddPropertyModal({ isOpen, onClose, onSuccess, initialData }: AddPropertyModalProps) {
     const supabase = createClient();
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
@@ -32,6 +33,33 @@ export default function AddPropertyModal({ isOpen, onClose, onSuccess }: AddProp
         bedrooms: '',
         bathrooms: '',
     });
+
+    useEffect(() => {
+        if (initialData && isOpen) {
+            setFormData({
+                title: initialData.title || '',
+                description: initialData.description || '',
+                price: initialData.price?.toString() || '',
+                currency: initialData.currency || 'CLP',
+                type: initialData.type || 'Casa',
+                operation: initialData.operation || 'Venta',
+                region: initialData.region || 'Metropolitana',
+                commune: initialData.commune || '',
+                address: initialData.address || '',
+                surface_total: initialData.surface_total?.toString() || '',
+                surface_built: initialData.surface_built?.toString() || '',
+                bedrooms: initialData.bedrooms?.toString() || '',
+                bathrooms: initialData.bathrooms?.toString() || '',
+            });
+            setImages(initialData.images || []);
+        } else if (!initialData && isOpen) {
+            setFormData({
+                title: '', description: '', price: '', currency: 'CLP', type: 'Casa', operation: 'Venta',
+                region: 'Metropolitana', commune: '', address: '', surface_total: '', surface_built: '', bedrooms: '', bathrooms: ''
+            });
+            setImages([]);
+        }
+    }, [initialData, isOpen]);
 
     if (!isOpen) return null;
 
@@ -81,18 +109,19 @@ export default function AddPropertyModal({ isOpen, onClose, onSuccess }: AddProp
         e.preventDefault();
         setLoading(true);
 
-        const { error } = await supabase
-            .from('properties')
-            .insert({
-                ...formData,
-                price: Number(formData.price),
-                surface_total: Number(formData.surface_total),
-                surface_built: Number(formData.surface_built),
-                bedrooms: Number(formData.bedrooms),
-                bathrooms: Number(formData.bathrooms),
-                images: images,
-                featured: false
-            });
+        const payload = {
+            ...formData,
+            price: Number(formData.price),
+            surface_total: Number(formData.surface_total),
+            surface_built: Number(formData.surface_built),
+            bedrooms: Number(formData.bedrooms),
+            bathrooms: Number(formData.bathrooms),
+            images: images,
+        };
+
+        const { error } = initialData
+            ? await supabase.from('properties').update(payload).eq('id', initialData.id)
+            : await supabase.from('properties').insert({ ...payload, featured: false });
 
         if (error) {
             console.error(error);
@@ -116,8 +145,8 @@ export default function AddPropertyModal({ isOpen, onClose, onSuccess }: AddProp
                 {/* Header */}
                 <div className="flex justify-between items-center p-6 border-b border-slate-700 bg-slate-800 sticky top-0 z-10">
                     <div>
-                        <h2 className="text-xl font-bold text-white">Nueva Propiedad</h2>
-                        <p className="text-sm text-slate-400">Publicar nuevo aviso</p>
+                        <h2 className="text-xl font-bold text-white">{initialData ? 'Editar Propiedad' : 'Nueva Propiedad'}</h2>
+                        <p className="text-sm text-slate-400">{initialData ? 'Actualizar aviso existente' : 'Publicar nuevo aviso'}</p>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-700 rounded-full text-slate-400 hover:text-white transition-colors">
                         <X className="h-6 w-6" />
@@ -250,7 +279,7 @@ export default function AddPropertyModal({ isOpen, onClose, onSuccess }: AddProp
                 <div className="p-6 border-t border-slate-700 bg-slate-800 flex justify-end gap-3 sticky bottom-0">
                     <Button variant="outline" onClick={onClose} className="border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white">Cancelar</Button>
                     <Button type="submit" form="property-form" className="bg-blue-600 hover:bg-blue-700 text-white" disabled={loading || uploading}>
-                        {loading ? 'Guardando...' : 'Publicar Propiedad'}
+                        {loading ? 'Guardando...' : (initialData ? 'Guardar Cambios' : 'Publicar Propiedad')}
                     </Button>
                 </div>
             </div>

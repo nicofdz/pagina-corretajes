@@ -2,6 +2,7 @@
 
 import { X, MapPin, Bed, Bath, Ruler, Home, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Modal } from '@/components/ui/modal';
 import { useState } from 'react';
 
 interface ViewPropertyModalProps {
@@ -28,26 +29,27 @@ export default function ViewPropertyModal({ property, isOpen, onClose }: ViewPro
         : `$${formatCurrency(property.price, 'CLP')}`;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-in fade-in">
-            <div className="bg-slate-900 border border-slate-700 w-full max-w-7xl max-h-[95vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
-
-                {/* Header */}
-                <div className="flex justify-between items-center p-6 border-b border-slate-800 bg-slate-900 sticky top-0 z-10 shrink-0">
-                    <div>
-                        <h2 className="text-xl font-bold text-white line-clamp-1">{property.title}</h2>
-                        <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
-                            <MapPin className="h-3 w-3" />
-                            <span>{property.address}, {property.commune}, {property.region}</span>
-                        </div>
+        <Modal
+            isOpen={isOpen}
+            onClose={onClose}
+            className="max-w-7xl"
+            contentClassName="p-0"
+            title={
+                <div>
+                    <h2 className="text-xl font-bold text-white line-clamp-1">{property.title}</h2>
+                    <div className="flex items-center gap-2 text-slate-400 text-sm mt-1">
+                        <MapPin className="h-3 w-3" />
+                        <span>{property.address}, {property.commune}, {property.region}</span>
                     </div>
-                    <button onClick={onClose} className="p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors">
-                        <X className="h-6 w-6" />
-                    </button>
                 </div>
-
-                {/* Content */}
-                <div className="overflow-y-auto flex-1 custom-scrollbar">
-                    <div className="grid grid-cols-1 lg:grid-cols-6 h-full min-h-[600px]">
+            }
+            footer={
+                <Button onClick={onClose} variant="outline" className="border-white/20 text-slate-300 hover:bg-white/10 hover:text-white transition-colors">
+                    Cerrar
+                </Button>
+            }
+        >
+            <div className="grid grid-cols-1 lg:grid-cols-6 h-full min-h-[600px]">
 
                         {/* Left: Image Gallery (Takes 4 columns) */}
                         <div className="lg:col-span-4 bg-black flex flex-col h-[60vh] lg:h-auto border-r border-slate-800 relative group">
@@ -85,7 +87,7 @@ export default function ViewPropertyModal({ property, isOpen, onClose }: ViewPro
                         </div>
 
                         {/* Right: Details (Takes 2 columns) */}
-                        <div className="lg:col-span-2 p-6 lg:p-8 space-y-8 bg-slate-900 overflow-y-auto">
+                        <div className="lg:col-span-2 p-6 lg:p-8 space-y-8 bg-transparent overflow-y-auto">
 
                             {/* Price & Operation */}
                             <div className="flex justify-between items-start">
@@ -105,34 +107,34 @@ export default function ViewPropertyModal({ property, isOpen, onClose }: ViewPro
                                 </div>
                             </div>
 
-                            <hr className="border-slate-800" />
+                            <hr className="border-white/10" />
 
                             {/* Key Stats Grid */}
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-800">
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
                                     <div className="flex items-center gap-2 text-slate-400 mb-1">
-                                        <Bed className="h-4 w-4" />
+                                        <Bed className="h-4 w-4 text-blue-400" />
                                         <span className="text-xs font-bold uppercase">Dormitorios</span>
                                     </div>
                                     <span className="text-xl font-semibold text-white">{property.bedrooms}</span>
                                 </div>
-                                <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-800">
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
                                     <div className="flex items-center gap-2 text-slate-400 mb-1">
-                                        <Bath className="h-4 w-4" />
+                                        <Bath className="h-4 w-4 text-emerald-400" />
                                         <span className="text-xs font-bold uppercase">Baños</span>
                                     </div>
                                     <span className="text-xl font-semibold text-white">{property.bathrooms}</span>
                                 </div>
-                                <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-800">
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
                                     <div className="flex items-center gap-2 text-slate-400 mb-1">
-                                        <Home className="h-4 w-4" />
+                                        <Home className="h-4 w-4 text-blue-400" />
                                         <span className="text-xs font-bold uppercase">Sup. Útil</span>
                                     </div>
                                     <span className="text-xl font-semibold text-white">{property.surface_built} m²</span>
                                 </div>
-                                <div className="bg-slate-800/50 p-4 rounded-xl border border-slate-800">
+                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 hover:bg-white/10 transition-colors">
                                     <div className="flex items-center gap-2 text-slate-400 mb-1">
-                                        <Calendar className="h-4 w-4" />
+                                        <Calendar className="h-4 w-4 text-emerald-400" />
                                         <span className="text-xs font-bold uppercase">Sup. Total</span>
                                     </div>
                                     <span className="text-xl font-semibold text-white">{property.surface_total} m²</span>
@@ -149,15 +151,6 @@ export default function ViewPropertyModal({ property, isOpen, onClose }: ViewPro
 
                         </div>
                     </div>
-                </div>
-
-                {/* Footer */}
-                <div className="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
-                    <Button onClick={onClose} variant="outline" className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
-                        Cerrar
-                    </Button>
-                </div>
-            </div>
-        </div>
+        </Modal>
     );
 }

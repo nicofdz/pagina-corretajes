@@ -10,15 +10,15 @@ interface FeaturedPropertiesProps {
 
 export function FeaturedProperties({ properties }: FeaturedPropertiesProps) {
     return (
-        <section className="py-20 bg-muted/30">
+        <section className="py-20">
             <div className="container mx-auto px-4">
                 <div className="flex justify-between items-end mb-10">
                     <div>
-                        <h2 className="text-3xl font-bold text-foreground mb-2">Propiedades Destacadas</h2>
-                        <p className="text-muted-foreground">Explora nuestra selección exclusiva de oportunidades.</p>
+                        <h2 className="text-3xl font-bold text-white mb-2 drop-shadow-md">Propiedades Destacadas</h2>
+                        <p className="text-slate-200 drop-shadow-sm">Explora nuestra selección exclusiva de oportunidades.</p>
                     </div>
                     <Link href="/propiedades" className="hidden md:block">
-                        <Button variant="ghost" className="text-primary hover:text-primary/80">
+                        <Button variant="ghost" className="text-white hover:text-white/80 hover:bg-white/10">
                             Ver todas las propiedades &rarr;
                         </Button>
                     </Link>
@@ -44,7 +44,7 @@ export function FeaturedProperties({ properties }: FeaturedPropertiesProps) {
 
                 <div className="mt-10 text-center md:hidden">
                     <Link href="/propiedades">
-                        <Button variant="outline" className="w-full">
+                        <Button variant="outline" className="w-full bg-black/50 text-white border-white/20">
                             Ver todas las propiedades
                         </Button>
                     </Link>

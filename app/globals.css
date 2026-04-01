@@ -2,27 +2,27 @@
 
 :root {
   /* Base */
-  --background: #f8fafc; /* Slate 50 */
-  --foreground: #0f172a; /* Slate 900 */
+  --background: #fafafa; /* Neutral 50 */
+  --foreground: #171717; /* Neutral 900 */
 
-  /* Primary (Deep Navy - Professional/Trust) */
-  --primary: #1e3a8a; /* Blue 900 */
+  /* Primary (Sophisticated Navy/Charcoal) */
+  --primary: #1e293b; /* Slate 800 */
   --primary-foreground: #ffffff;
 
-  /* Secondary (Gold/Amber - Luxury/Accent) */
+  /* Secondary (Gold/Bronze - Luxury Accent) */
   --secondary: #d97706; /* Amber 600 */
   --secondary-foreground: #ffffff;
 
-  /* Accent (Emerald - Freshness/Nature) */
-  --accent: #059669; /* Emerald 600 */
+  /* Accent (Soft Emerald - Growth/Trust) */
+  --accent: #10b981; /* Emerald 500 */
   --accent-foreground: #ffffff;
 
   /* Muted */
-  --muted: #f1f5f9; /* Slate 100 */
-  --muted-foreground: #64748b; /* Slate 500 */
+  --muted: #f5f5f5; /* Neutral 100 */
+  --muted-foreground: #737373; /* Neutral 500 */
 
   /* Border */
-  --border: #e2e8f0; /* Slate 200 */
+  --border: #e5e5e5; /* Neutral 200 */
   
   /* Radius */
   --radius: 0.5rem;
@@ -45,22 +45,24 @@
   --radius-md: calc(var(--radius) - 1px);
   --radius-lg: var(--radius);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #020617; /* Slate 950 */
-    --foreground: #f8fafc; /* Slate 50 */
-    --primary: #3b82f6; /* Blue 500 */
-    --primary-foreground: #ffffff;
-    --secondary: #fbbf24; /* Amber 400 */
-    --secondary-foreground: #0f172a;
-    --muted: #1e293b; /* Slate 800 */
-    --muted-foreground: #94a3b8; /* Slate 400 */
-    --border: #1e293b; /* Slate 800 */
-  }
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  --background: #0a0a0a; /* Neutral 950 */
+  --foreground: #fafafa; /* Neutral 50 */
+  --primary: #f8fafc; /* Slate 50 */
+  --primary-foreground: #0f172a; /* Slate 900 */
+  --secondary: #fbbf24; /* Amber 400 */
+  --secondary-foreground: #0f172a;
+  --accent: #34d399; /* Emerald 400 */
+  --accent-foreground: #022c22;
+  --muted: #262626; /* Neutral 800 */
+  --muted-foreground: #a3a3a3; /* Neutral 400 */
+  --border: #262626; /* Neutral 800 */
 }
 
 body {
@@ -69,4 +71,15 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Base transitions for smooth UX */
+*, ::before, ::after {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
 }

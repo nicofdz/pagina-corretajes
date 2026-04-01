@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Lock } from 'lucide-react';
+import { Lock, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 export default function AdminLoginPage() {
     const [email, setEmail] = useState('');
@@ -48,6 +49,17 @@ export default function AdminLoginPage() {
 
             {/* Login Card */}
             <div className="relative z-10 w-full max-w-md p-6">
+
+                {/* Back to Home Button */}
+                <div className="mb-8">
+                    <Link href="/">
+                        <Button variant="ghost" className="text-white hover:bg-white/10 hover:text-white gap-2 pl-0">
+                            <ArrowLeft className="h-4 w-4" />
+                            Volver al sitio
+                        </Button>
+                    </Link>
+                </div>
+
                 <div className="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl overflow-hidden border border-white/20">
                     <div className="p-8">
                         <div className="flex justify-center mb-6">
